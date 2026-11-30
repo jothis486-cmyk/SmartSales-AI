@@ -920,11 +920,13 @@ def main() -> None:
         st.stop()
 
     if data_option == "Sample Synthetic Data" and not SAMPLE_DATA_PATH.exists():
-        st.error(
-            f"Sample dataset not found at `{SAMPLE_DATA_PATH}`. "
-            "Run `python generate_data.py` first to create `sales_data.csv`."
-        )
-        st.stop()
+        # Auto-generate the synthetic dataset on first run (needed for
+        # Streamlit Community Cloud where generate_data.py isn't run manually)
+        from generate_data import generate_synthetic_sales
+
+        auto_df = generate_synthetic_sales(start_date="2024-01-01", num_days=730, seed=42)
+        auto_df.to_csv(SAMPLE_DATA_PATH, index=False)
+        st.toast("Auto-generated synthetic sales_data.csv (730 days).", icon="✅")
 
     if st.session_state.get("active_source_id") != source_id:
         st.session_state["active_source_id"] = source_id
